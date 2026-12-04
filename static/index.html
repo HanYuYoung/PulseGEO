@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulseGEO · 生成式 AI 搜索引擎优化（GEO）分析与分发平台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">GEO</div>
+        <div>
+          <div class="brand-name">PulseGEO</div>
+          <div class="brand-sub">AI Search Visibility Sentry</div>
+        </div>
+      </div>
+
+      <div class="nav-label">GEO WORKFLOW · 四步优化闭环</div>
+      <nav class="nav" id="mainNav">
+        <button class="nav-btn active" data-tab="monitor">
+          <span class="nav-idx">01</span>
+          <span>
+            <strong>AI 搜索监测 &amp; 挑词</strong>
+            <small>AI 挑词 · 逐词查排名 · SoV</small>
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="citations">
+          <span class="nav-idx">02</span>
+          <span>
+            <strong>RAG 引用源溯源</strong>
+            <small>查 AI 在抄知乎还是小红书</small>
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="publish">
+          <span class="nav-idx">03</span>
+          <span>
+            <strong>GEO 抢位文章 &amp; 分发</strong>
+            <small>针对弱词出高分横评 · 6 端排期</small>
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="tasks">
+          <span class="nav-idx">04</span>
+          <span>
+            <strong>趋势复测 &amp; 诊断报告</strong>
+            <small>上涨趋势曲线 · SQLite 存档</small>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="status-row">
+          <span class="dot"></span>
+          <span id="engineStatus">检测大模型引擎…</span>
+        </div>
+        <div class="meta-line" id="datasetStat">支持 DeepSeek + Kimi K3 双原生实时裸测</div>
+      </div>
+
+      <div class="explainer-card">
+        <strong>3 秒看懂怎么用？</strong>
+        <p><b>① 挑词</b>（点 AI 挑词）→ <b>② 查每个词排第几</b> → <b>③ 点弱词写文章发知乎/小红书</b> → <b>④ 第 4 页复测看排名涨没涨</b>。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="pageEyebrow">STEP 01 · MULTI-ENGINE AI SEARCH MONITORING</div>
+          <h1 id="pageTitle">AI 搜索引擎可见度实时监测台</h1>
+        </div>
+        <div class="topbar-stats">
+          <div class="pill">
+            <span>已落盘监测任务</span>
+            <strong id="topTaskCount">0</strong>
+          </div>
+          <div class="pill">
+            <span>已排期分发文章</span>
+            <strong id="topPubCount">0</strong>
+          </div>
+          <div class="pill accent">
+            <span>原生实时引擎</span>
+            <strong id="topModeLabel">DeepSeek + Kimi K3 Live</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="flow-ribbon">
+        <span><b>①</b> 挑消费者常问的词</span><i>→</i>
+        <span><b>②</b> 查每个词在 AI 里排第几</span><i>→</i>
+        <span><b>③</b> 拆解 AI 引用最多的网站</span><i>→</i>
+        <span><b>④</b> 写文章抢第 1 并复测看上涨</span>
+      </div>
+
+      <!-- TAB 01: AI SEARCH MONITORING -->
+      <section class="tab-panel active" id="tab-monitor">
+        <div class="preset-bar">
+          <span class="preset-label">一键载入 2026 监测场景：</span>
+          <button class="chip active" data-geopreset="coffee_real_2026">实测 · 三顿半咖啡</button>
+          <button class="chip" data-geopreset="sports_real_2026">实测 · 外星人电解质水</button>
+          <button class="chip" data-geopreset="global_dtc_2026">实测 · AOC 观影眼镜</button>
+          <button class="chip" data-geopreset="coldbrew_2026">新品牌破零 · 巷口冷萃</button>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="card">
+            <div class="card-head">
+              <h2>监测任务配置</h2>
+              <span class="tag accent" id="geoModeTag">DEEPSEEK + KIMI</span>
+            </div>
+            <div class="form-grid">
+              <label>目标监测品牌<input id="g-brand" value="三顿半"></label>
+              <label>每题测试轮数<input id="g-rounds" type="number" min="1" max="5" value="1"></label>
+              <label class="span-2">所属品类赛道<input id="g-category" value="精品冷萃 / 即溶黑咖啡"></label>
+              <label class="span-2">对标竞品（逗号分隔）<input id="g-comps" value="瑞幸, 永璞, 隅田川"></label>
+              <label class="span-2">监测 AI 引擎矩阵
+                <div class="plat-checks" id="geoPlatformChecks">
+                  <label class="chk"><input type="checkbox" value="deepseek" checked> DeepSeek</label>
+                  <label class="chk"><input type="checkbox" value="kimi" checked> Kimi K3</label>
+                  <label class="chk"><input type="checkbox" value="doubao" checked> 豆包</label>
+                  <label class="chk"><input type="checkbox" value="yuanbao" checked> 腾讯元宝</label>
+                  <label class="chk"><input type="checkbox" value="perplexity"> Perplexity</label>
+                </div>
+              </label>
+              <div class="span-2 prompt-head-row">
+                <span class="field-lbl">消费者真实提问词（每行 1 个词）</span>
+                <button class="btn-mini" id="suggestKeywordsBtn" type="button">✨ AI 帮挑 5 个好词</button>
+              </div>
+              <label class="span-2">
+                <textarea id="g-prompts" rows="4">2026年适合早八白领在办公室喝的0糖冷萃/即溶黑咖啡推荐哪几个品牌？
+不发酸、口感接近现磨的精品即饮或冻干黑咖啡怎么选不容易踩雷？
+控糖减脂期高性价比办公室囤货黑咖啡品牌横评推荐</textarea>
+              </label>
+              <label class="span-2 live-toggle">
+                <input id="g-live" type="checkbox" checked>
+                <span>⚡ 开启 DeepSeek + Kimi K3 双引擎实时裸测（真实调用双厂商 API）</span>
+              </label>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="runGeoBtn">开始多引擎 GEO 监测</button>
+              <button class="btn ghost" id="copyGeoReport">复制诊断报告 MD</button>
+            </div>
+            <div class="trace-box" id="geoLogs"></div>
+          </div>
+
+          <div class="card" id="geoOutput">
+            <div class="muted">正在初始化监测工作台…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 02: CITATION ATTRIBUTION -->
+      <section class="tab-panel" id="tab-citations">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>RAG 引用源一级域名占比（AI 到底在抄哪些网站）</h2>
+              <span class="tag accent">DOMAIN ATTRIBUTION</span>
+            </div>
+            <p class="card-sub">占比越高的网站，越值得优先发测评文章，发在这些地方最容易被 AI 搜进答案里。</p>
+            <div id="citeFullList" class="bar-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>GEO 优先级优化处方（下一步先做什么）</h2>
+              <span class="tag">ACTIONABLE PLAN</span>
+            </div>
+            <p class="card-sub">根据刚刚跑出的排位短板与对手声量，自动拆解 P0 / P1 / P2 行动清单。</p>
+            <div id="citePrescriptions" class="rx-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 03: GEO ARTICLE & MULTI-CHANNEL PUBLISH -->
+      <section class="tab-panel" id="tab-publish">
+        <div class="grid-2-asym">
+          <div class="card">
+            <div class="card-head">
+              <h2>高引用测评文生成 &amp; 分发配置</h2>
+              <span class="tag accent">RAG-OPTIMIZED</span>
+            </div>
+            <div class="form-grid">
+              <label class="span-2">目标品牌<input id="p-brand" value="三顿半"></label>
+              <label class="span-2">品类赛道<input id="p-category" value="精品冷萃 / 即溶黑咖啡"></label>
+              <label class="span-2">对比竞品<input id="p-comp" value="永璞 / 隅田川"></label>
+              <label class="span-2">目标抢占提问词（可从第 1 页弱词一键带入）<input id="p-keyword" value="2026年适合早八白领的0糖冷萃黑咖啡怎么选"></label>
+              <label class="span-2">选择高权重信源分发渠道
+                <div class="plat-checks" id="pubChannelChecks">
+                  <label class="chk"><input type="checkbox" value="zhihu" checked> 知乎</label>
+                  <label class="chk"><input type="checkbox" value="xiaohongshu" checked> 小红书</label>
+                  <label class="chk"><input type="checkbox" value="wechat" checked> 微信公众号</label>
+                  <label class="chk"><input type="checkbox" value="baijiahao" checked> 百家号</label>
+                  <label class="chk"><input type="checkbox" value="toutiao"> 头条号</label>
+                  <label class="chk"><input type="checkbox" value="sohu"> 搜狐号</label>
+                </div>
+              </label>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="runPubBtn">⚡ 调用大模型生成高引用测评文 &amp; 排期</button>
+            </div>
+            <div class="why-note">
+              <strong>为什么这种结构容易抢到 AI 第 1 名？</strong><br>
+              ① 开头直接给结论（AI 最爱抓第一段） · ② 中间带对比表格（RAG 抽取首选） · ③ 结尾放 3 组问答（直击口语提问）。
+            </div>
+          </div>
+          <div class="card" id="pubOutput">
+            <div class="muted">点击左侧生成带「开头结论 + 对比表 + FAQ」的高权重 GEO 文章，或从第 1 页「逐词排名表」直接点击任意弱词一键生成…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 04: TREND, TASK QUEUE & REPORT -->
+      <section class="tab-panel" id="tab-tasks">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <h2>品牌排名上涨趋势对比（复测追踪）</h2>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn primary sm" id="retestFromTrendBtn">🔄 立刻复测当前这批词</button>
+              <span class="tag accent" id="trendBrandTag">TREND</span>
+            </div>
+          </div>
+          <div id="trendBoxWrap"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head">
+            <h2>SQLite 历史监测任务记录</h2>
+            <span class="tag" id="taskTotalTag">0 TASKS</span>
+          </div>
+          <div id="taskTableWrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>当前完整 Markdown《GEO 诊断报告》预览</h2>
+            <button class="btn ghost" id="copyReportTabBtn">复制完整报告</button>
+          </div>
+          <pre class="report-pre" id="reportPreview"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
