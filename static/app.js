@@ -596,14 +596,20 @@ function renderRadarSvg(dimensions, compact = false) {
 
   return `
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;">
+      <defs>
+        <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b7d63" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.2"/>
+        </linearGradient>
+      </defs>
       ${rings.join("")}
       ${axes.join("")}
-      <polygon points="${poly}" fill="rgba(15, 118, 110, 0.16)" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="${poly}" fill="url(#radarGrad)" stroke="#0b7d63" stroke-width="2.5" stroke-linejoin="round"/>
       ${dataPts
         .map(
           (p) => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
-        <text x="${p.d.lx}" y="${p.d.ly}" text-anchor="${p.d.anchor}" font-size="12" font-weight="700" fill="#374151">${esc(p.dim.label)} <tspan fill="#0f766e" font-weight="800">${p.dim.score}</tspan></text>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="#0b7d63" stroke="#ffffff" stroke-width="2.2"/>
+        <text x="${p.d.lx}" y="${p.d.ly}" text-anchor="${p.d.anchor}" font-size="12" font-weight="700" fill="#374754">${esc(p.dim.label)} <tspan fill="#0b7d63" font-weight="800">${p.dim.score}</tspan></text>
       `
         )
         .join("")}
@@ -714,9 +720,18 @@ function renderAudit(data) {
   const vLevel = s.verdict_level || (s.mention_rate === 0 ? "critical" : s.mention_rate < 55 ? "warning" : "healthy");
   const ctaTarget = weakRows[0] || pRows[0];
 
-  // KPI cards (clean white cards, zero neon color clash)
-  const mentionCls = s.mention_rate >= 70 ? "good" : s.mention_rate >= 30 ? "mid" : "low";
-  const top1Cls = s.top1_rate >= 40 ? "good" : s.top1_rate > 0 ? "mid" : "low";
+  // Colored 4-dim bars matching the signature palette
+  const dimColors = ["#0b7d63", "#1d4ed8", "#f05123", "#0891b2"];
+  const dimStripHtml = (hs.dimensions || [])
+    .map(
+      (d, idx) => `
+      <div class="dim-pill" title="${esc(d.desc || "")}">
+        <div class="dim-pill-top"><span>${esc(d.label)}</span><strong style="color:${dimColors[idx % 4]}">${d.score}</strong></div>
+        <div class="dim-mini-bar"><div style="width:${Math.min(100, d.score)}%;background:${dimColors[idx % 4]}"></div></div>
+      </div>
+    `
+    )
+    .join("");
   const mentionStatus = s.mention_rate >= 70 ? "优秀" : s.mention_rate >= 30 ? "中等" : "偏低";
   const sovRank = (data.sov_ranking || []).findIndex((x) => x.is_target) + 1;
 
@@ -857,18 +872,7 @@ function renderAudit(data) {
         </div>
         <h2 class="exec-title">${esc(s.verdict_headline || `「${data.brand}」AI 提及率为 ${s.mention_rate}%`)}</h2>
         <p class="exec-summary">${esc(s.verdict_summary || "")}</p>
-        <div class="dim-strip">
-          ${(hs.dimensions || [])
-            .map(
-              (d) => `
-              <div class="dim-pill" title="${esc(d.desc || "")}">
-                <div class="dim-pill-top"><span>${esc(d.label)}</span><strong>${d.score}</strong></div>
-                <div class="dim-mini-bar"><div style="width:${Math.min(100, d.score)}%"></div></div>
-              </div>
-            `
-            )
-            .join("")}
-        </div>
+        <div class="dim-strip">${dimStripHtml}</div>
         <div class="exec-actions">
           ${ctaTarget ? `<button class="btn primary" id="verdictWriteBtn" type="button">✍️ 针对弱项生成三端文章 →</button>` : ""}
           <button class="btn ghost" id="verdictBundleBtn" type="button">📦 打包下载交付报告</button>
@@ -881,37 +885,37 @@ function renderAudit(data) {
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi-card ${mentionCls}">
+      <div class="kpi-card c-emerald">
         <div class="kpi-top">
           <span class="kpi-label">AI 提及率</span>
-          <span class="badge ${mentionCls === "good" ? "good" : mentionCls === "mid" ? "warn" : "bad"}">${mentionStatus}</span>
+          <span class="badge">${mentionStatus}</span>
         </div>
         <div class="kpi-val">${s.mention_rate}%</div>
         <div class="kpi-desc">共测试 ${data.total_runs} 次客户提问，AI 主动提到你的比例</div>
       </div>
 
-      <div class="kpi-card info">
+      <div class="kpi-card c-cobalt">
         <div class="kpi-top">
           <span class="kpi-label">品牌推荐占比</span>
-          <span class="badge info">${sovRank ? `第 ${sovRank} 名` : "对比竞品"}</span>
+          <span class="badge">${sovRank ? `第 ${sovRank} 名` : "对比竞品"}</span>
         </div>
         <div class="kpi-val">${s.sov_pct}%</div>
         <div class="kpi-desc">在所有被 AI 推荐的品牌里，你所占的声量份额</div>
       </div>
 
-      <div class="kpi-card ${top1Cls}">
+      <div class="kpi-card c-lime">
         <div class="kpi-top">
-          <span class="kpi-label">排第 1 的比例</span>
-          <span class="badge neutral">${s.avg_rank ? `平均第 ${s.avg_rank} 名` : "暂未上榜"}</span>
+          <span class="kpi-label">排第 1 比例</span>
+          <span class="badge">${s.avg_rank ? `均排 #${s.avg_rank}` : "暂未上榜"}</span>
         </div>
         <div class="kpi-val">${s.top1_rate}%</div>
         <div class="kpi-desc">被 AI 排在首位推荐给客户的次数占比</div>
       </div>
 
-      <div class="kpi-card good">
+      <div class="kpi-card c-orange">
         <div class="kpi-top">
           <span class="kpi-label">口碑好评度</span>
-          <span class="badge neutral">满分 100</span>
+          <span class="badge">满分 100</span>
         </div>
         <div class="kpi-val">${s.sentiment_score}</div>
         <div class="kpi-desc">综合 AI 介绍你的语气与 ${s.total_citations} 条参考内容评估</div>
@@ -1607,24 +1611,35 @@ function renderTrendAndTable() {
       lbl: `第${i + 1}次`,
     }));
     const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const baseY = (padT + innerH).toFixed(1);
+    const areaPoly = pts.length > 1
+      ? `${pts[0].x.toFixed(1)},${baseY} ${poly} ${pts[pts.length - 1].x.toFixed(1)},${baseY}`
+      : "";
 
     $("trendBoxWrap").innerHTML = `
       <div class="trend-grid">
         <div class="trend-chart-box">
           <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">「${esc(activeBrand)}」AI 提及率变化曲线</div>
-          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:185px;">
-            <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#d1d5db" stroke-width="1.2"/>
-            <line x1="${padL}" y1="${padT + innerH / 2}" x2="${W - padR}" y2="${padT + innerH / 2}" stroke="#e5e7eb" stroke-dasharray="4 4"/>
-            <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" font-size="11" fill="#6b7280">100%</text>
-            <text x="${padL - 8}" y="${padT + innerH / 2 + 4}" text-anchor="end" font-size="11" fill="#6b7280">50%</text>
-            <text x="${padL - 8}" y="${padT + innerH + 4}" text-anchor="end" font-size="11" fill="#6b7280">0%</text>
-            ${pts.length > 1 ? `<polyline fill="none" stroke="#0f766e" stroke-width="3" points="${poly}"/>` : ""}
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:190px;">
+            <defs>
+              <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b7d63" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#0b7d63" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="${padL}" y1="${padT + innerH / 2}" x2="${W - padR}" y2="${padT + innerH / 2}" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+            <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" font-size="11" fill="#64748b">100%</text>
+            <text x="${padL - 8}" y="${padT + innerH / 2 + 4}" text-anchor="end" font-size="11" fill="#64748b">50%</text>
+            <text x="${padL - 8}" y="${padT + innerH + 4}" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+            ${areaPoly ? `<polygon points="${areaPoly}" fill="url(#trendAreaGrad)"/>` : ""}
+            ${pts.length > 1 ? `<polyline fill="none" stroke="#0b7d63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ""}
             ${pts
               .map(
                 (p) => `
-              <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0f766e" stroke="#ffffff" stroke-width="2"/>
-              <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${p.r.mention_rate}%</text>
-              <text x="${p.x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#4b5563">${p.lbl}</text>
+              <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0b7d63" stroke="#ffffff" stroke-width="2.2"/>
+              <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#0b7d63">${p.r.mention_rate}%</text>
+              <text x="${p.x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#475569">${p.lbl}</text>
             `
               )
               .join("")}
