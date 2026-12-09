@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -82,6 +83,7 @@ def get_llm_status() -> Dict[str, Any]:
     if not provs:
         return {
             "configured": False,
+            "web_search_ready": False,
             "provider": "Local Structured Marketing Engine",
             "model": "pulsemkt-local-v1",
             "base_url": "",
@@ -93,6 +95,7 @@ def get_llm_status() -> Dict[str, Any]:
     first = next(iter(provs.values()))
     return {
         "configured": True,
+        "web_search_ready": "kimi" in provs,
         "provider": " + ".join(labels),
         "model": " / ".join(p["model"] for p in provs.values()),
         "base_url": first["base_url"],
@@ -100,6 +103,62 @@ def get_llm_status() -> Dict[str, Any]:
         "provider_models": {k: v["model"] for k, v in provs.items()},
         "mode": "hybrid_llm",
     }
+
+
+def web_search_kimi(query: str, limit: int = 5, timeout: int = 15) -> List[Dict[str, str]]:
+    """Query Moonshot Kimi official live web search REST API (POST /v1/tools/search)."""
+    provs = get_provider_configs()
+    cfg = provs.get("kimi")
+    if not cfg or not (query or "").strip():
+        return []
+
+    url = cfg["base_url"].rstrip("/") + "/tools/search"
+    payload = {
+        "text_query": query.strip()[:160],
+        "limit": max(1, min(8, int(limit))),
+        "timeout_seconds": max(5, min(20, int(timeout))),
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {cfg['api_key']}",
+            "User-Agent": "PulseGEO/2.0",
+        },
+        method="POST",
+    )
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout + 5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt == 0:
+                time.sleep(1.2)
+                continue
+            return []
+        except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError, OSError):
+            if attempt == 0:
+                time.sleep(0.8)
+                continue
+            return []
+    else:
+        return []
+
+    results: List[Dict[str, str]] = []
+    for item in data.get("search_results") or []:
+        u = (item.get("url") or "").strip()
+        if not u:
+            continue
+        results.append({
+            "title": (item.get("title") or "").strip()[:120],
+            "url": u,
+            "site_name": (item.get("site_name") or "").strip()[:40],
+            "date": (item.get("date") or "").strip()[:20],
+            "snippet": (item.get("snippet") or item.get("text") or "").strip()[:260],
+        })
+    return results
 
 
 def call_provider(
@@ -153,13 +212,20 @@ def call_provider(
         },
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            text = (data["choices"][0]["message"].get("content") or "").strip()
-            return (text or None), cfg["id"], cfg["model"]
-    except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError, OSError):
-        return None, None, None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                text = (data["choices"][0]["message"].get("content") or "").strip()
+                return (text or None), cfg["id"], cfg["model"]
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt == 0:
+                time.sleep(1.5)
+                continue
+            return None, None, None
+        except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError, TimeoutError, OSError):
+            return None, None, None
+    return None, None, None
 
 
 def polish_with_llm(

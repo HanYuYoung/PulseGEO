@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PulseGEO · 生成式 AI 搜索引擎优化（GEO）分析与分发平台</title>
+  <title>PulseGEO · AI 搜索品牌体检与优化助手</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -13,234 +13,355 @@
         <div class="brand-badge">GEO</div>
         <div>
           <div class="brand-name">PulseGEO</div>
-          <div class="brand-sub">AI Search Visibility Sentry</div>
+          <div class="brand-sub">AI 搜索品牌体检助手</div>
         </div>
       </div>
 
-      <div class="nav-label">GEO WORKFLOW · 四步优化闭环</div>
+      <div class="nav-label">四步优化流程</div>
       <nav class="nav" id="mainNav">
-        <button class="nav-btn active" data-tab="monitor">
-          <span class="nav-idx">01</span>
-          <span>
-            <strong>AI 搜索监测 &amp; 挑词</strong>
-            <small>AI 挑词 · 逐词查排名 · SoV</small>
+        <button class="nav-btn active" data-tab="monitor" type="button">
+          <span class="nav-idx">1</span>
+          <span class="nav-copy">
+            <strong>品牌体检</strong>
+            <small>查 AI 会不会推荐你</small>
           </span>
+          <span class="nav-state" id="navStateMonitor"></span>
         </button>
-        <button class="nav-btn" data-tab="citations">
-          <span class="nav-idx">02</span>
-          <span>
-            <strong>RAG 引用源溯源</strong>
-            <small>查 AI 在抄知乎还是小红书</small>
+        <button class="nav-btn" data-tab="citations" type="button">
+          <span class="nav-idx">2</span>
+          <span class="nav-copy">
+            <strong>怎么优化</strong>
+            <small>看 AI 参考哪些网站</small>
           </span>
+          <span class="nav-state" id="navStateCitations"></span>
         </button>
-        <button class="nav-btn" data-tab="publish">
-          <span class="nav-idx">03</span>
-          <span>
-            <strong>GEO 抢位文章 &amp; 分发</strong>
-            <small>针对弱词出高分横评 · 6 端排期</small>
+        <button class="nav-btn" data-tab="publish" type="button">
+          <span class="nav-idx">3</span>
+          <span class="nav-copy">
+            <strong>生成文章</strong>
+            <small>一键写高推荐文章</small>
           </span>
+          <span class="nav-state" id="navStatePublish"></span>
         </button>
-        <button class="nav-btn" data-tab="tasks">
-          <span class="nav-idx">04</span>
-          <span>
-            <strong>趋势复测 &amp; 诊断报告</strong>
-            <small>上涨趋势曲线 · SQLite 存档</small>
+        <button class="nav-btn" data-tab="tasks" type="button">
+          <span class="nav-idx">4</span>
+          <span class="nav-copy">
+            <strong>复测与报告</strong>
+            <small>看上涨趋势 · 导出报告</small>
           </span>
+          <span class="nav-state" id="navStateTasks"></span>
         </button>
       </nav>
 
-      <div class="sidebar-card">
-        <div class="status-row">
-          <span class="dot"></span>
-          <span id="engineStatus">检测大模型引擎…</span>
+      <div class="sidebar-footer">
+        <div class="engine-status" id="engineStatusBox">
+          <span class="dot" id="engineDot"></span>
+          <div>
+            <div class="status-title" id="engineStatus">检测 AI 引擎中…</div>
+            <div class="status-desc" id="datasetStat">支持 DeepSeek、Kimi 等主流平台</div>
+          </div>
         </div>
-        <div class="meta-line" id="datasetStat">支持 DeepSeek + Kimi K3 双原生实时裸测</div>
-      </div>
-
-      <div class="explainer-card">
-        <strong>3 秒看懂怎么用？</strong>
-        <p><b>① 挑词</b>（点 AI 挑词）→ <b>② 查每个词排第几</b> → <b>③ 点弱词写文章发知乎/小红书</b> → <b>④ 第 4 页复测看排名涨没涨</b>。</p>
+        <button class="btn ghost full" id="newClientBtn" type="button">＋ 新建品牌体检</button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <div>
-          <div class="eyebrow" id="pageEyebrow">STEP 01 · MULTI-ENGINE AI SEARCH MONITORING</div>
-          <h1 id="pageTitle">AI 搜索引擎可见度实时监测台</h1>
+        <div class="topbar-left">
+          <div class="step-pill" id="pageStepPill">第 1 步 / 共 4 步</div>
+          <h1 id="pageTitle">AI 搜索品牌体检</h1>
+          <p class="page-sub" id="pageSub">查清客户向主流 AI 提问时，会不会主动推荐你的品牌、排在第几位</p>
         </div>
-        <div class="topbar-stats">
-          <div class="pill">
-            <span>已落盘监测任务</span>
-            <strong id="topTaskCount">0</strong>
-          </div>
-          <div class="pill">
-            <span>已排期分发文章</span>
-            <strong id="topPubCount">0</strong>
-          </div>
-          <div class="pill accent">
-            <span>原生实时引擎</span>
-            <strong id="topModeLabel">DeepSeek + Kimi K3 Live</strong>
-          </div>
+        <div class="topbar-actions">
+          <button class="btn secondary sm" id="topBundleBtn" type="button" hidden>📦 打包发给客户</button>
+          <button class="btn ghost sm" id="topExportBtn" type="button" hidden>查看完整报告</button>
+          <button class="btn ghost sm" id="topNewBtn" type="button" hidden>换个品牌测</button>
         </div>
       </header>
 
-      <div class="flow-ribbon">
-        <span><b>①</b> 挑消费者常问的词</span><i>→</i>
-        <span><b>②</b> 查每个词在 AI 里排第几</span><i>→</i>
-        <span><b>③</b> 拆解 AI 引用最多的网站</span><i>→</i>
-        <span><b>④</b> 写文章抢第 1 并复测看上涨</span>
-      </div>
-
-      <!-- TAB 01: AI SEARCH MONITORING -->
+      <!-- TAB 1: BRAND AUDIT -->
       <section class="tab-panel active" id="tab-monitor">
-        <div class="preset-bar">
-          <span class="preset-label">一键载入 2026 监测场景：</span>
-          <button class="chip active" data-geopreset="coffee_real_2026">实测 · 三顿半咖啡</button>
-          <button class="chip" data-geopreset="sports_real_2026">实测 · 外星人电解质水</button>
-          <button class="chip" data-geopreset="global_dtc_2026">实测 · AOC 观影眼镜</button>
-          <button class="chip" data-geopreset="coldbrew_2026">新品牌破零 · 巷口冷萃</button>
-        </div>
-
-        <div class="grid-2-asym">
-          <div class="card">
-            <div class="card-head">
-              <h2>监测任务配置</h2>
-              <span class="tag accent" id="geoModeTag">DEEPSEEK + KIMI</span>
-            </div>
-            <div class="form-grid">
-              <label>目标监测品牌<input id="g-brand" value="三顿半"></label>
-              <label>每题测试轮数<input id="g-rounds" type="number" min="1" max="5" value="1"></label>
-              <label class="span-2">所属品类赛道<input id="g-category" value="精品冷萃 / 即溶黑咖啡"></label>
-              <label class="span-2">对标竞品（逗号分隔）<input id="g-comps" value="瑞幸, 永璞, 隅田川"></label>
-              <label class="span-2">监测 AI 引擎矩阵
-                <div class="plat-checks" id="geoPlatformChecks">
-                  <label class="chk"><input type="checkbox" value="deepseek" checked> DeepSeek</label>
-                  <label class="chk"><input type="checkbox" value="kimi" checked> Kimi K3</label>
-                  <label class="chk"><input type="checkbox" value="doubao" checked> 豆包</label>
-                  <label class="chk"><input type="checkbox" value="yuanbao" checked> 腾讯元宝</label>
-                  <label class="chk"><input type="checkbox" value="perplexity"> Perplexity</label>
-                </div>
-              </label>
-              <div class="span-2 prompt-head-row">
-                <span class="field-lbl">消费者真实提问词（每行 1 个词）</span>
-                <button class="btn-mini" id="suggestKeywordsBtn" type="button">✨ AI 帮挑 5 个好词</button>
+        <!-- Clean Onboarding / Configuration Form -->
+        <div class="setup-wrap" id="setupPanel">
+          <div class="card setup-card">
+            <div class="setup-hero">
+              <h2>查一查：客户问 AI 时，会不会推荐你的品牌？</h2>
+              <p>只要填好品牌和行业，系统会自动模拟真实客户向 DeepSeek、Kimi、豆包、腾讯元宝提问，给出清晰排名与优化建议。</p>
+              <div class="mini-steps">
+                <span><b>①</b> 填品牌与行业</span>
+                <i>→</i>
+                <span><b>②</b> 一键查 AI 排名</span>
+                <i>→</i>
+                <span><b>③</b> 针对弱项生成文章</span>
               </div>
-              <label class="span-2">
-                <textarea id="g-prompts" rows="4">2026年适合早八白领在办公室喝的0糖冷萃/即溶黑咖啡推荐哪几个品牌？
-不发酸、口感接近现磨的精品即饮或冻干黑咖啡怎么选不容易踩雷？
-控糖减脂期高性价比办公室囤货黑咖啡品牌横评推荐</textarea>
+            </div>
+
+            <div class="form-stack">
+              <div class="form-row-2">
+                <label class="field">
+                  <span>你的品牌 / 产品名 <em class="req">*</em></span>
+                  <input id="g-brand" type="text" placeholder="例如：输入你的品牌名或产品名" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span>所属行业 / 品类 <em class="req">*</em></span>
+                  <input id="g-category" type="text" placeholder="例如：儿童护眼灯、财税软件、家用咖啡机" autocomplete="off">
+                </label>
+              </div>
+
+              <label class="field">
+                <span>主要竞争对手 <em class="opt">（选填，不填也能测）</em></span>
+                <input id="g-comps" type="text" placeholder="多个品牌用逗号隔开，例如：品牌A, 品牌B" autocomplete="off">
               </label>
-              <label class="span-2 live-toggle">
-                <input id="g-live" type="checkbox" checked>
-                <span>⚡ 开启 DeepSeek + Kimi K3 双引擎实时裸测（真实调用双厂商 API）</span>
-              </label>
-            </div>
-            <div class="actions">
-              <button class="btn primary" id="runGeoBtn">开始多引擎 GEO 监测</button>
-              <button class="btn ghost" id="copyGeoReport">复制诊断报告 MD</button>
-            </div>
-            <div class="trace-box" id="geoLogs"></div>
-          </div>
 
-          <div class="card" id="geoOutput">
-            <div class="muted">正在初始化监测工作台…</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 02: CITATION ATTRIBUTION -->
-      <section class="tab-panel" id="tab-citations">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head">
-              <h2>RAG 引用源一级域名占比（AI 到底在抄哪些网站）</h2>
-              <span class="tag accent">DOMAIN ATTRIBUTION</span>
-            </div>
-            <p class="card-sub">占比越高的网站，越值得优先发测评文章，发在这些地方最容易被 AI 搜进答案里。</p>
-            <div id="citeFullList" class="bar-list"></div>
-          </div>
-          <div class="card">
-            <div class="card-head">
-              <h2>GEO 优先级优化处方（下一步先做什么）</h2>
-              <span class="tag">ACTIONABLE PLAN</span>
-            </div>
-            <p class="card-sub">根据刚刚跑出的排位短板与对手声量，自动拆解 P0 / P1 / P2 行动清单。</p>
-            <div id="citePrescriptions" class="rx-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 03: GEO ARTICLE & MULTI-CHANNEL PUBLISH -->
-      <section class="tab-panel" id="tab-publish">
-        <div class="grid-2-asym">
-          <div class="card">
-            <div class="card-head">
-              <h2>高引用测评文生成 &amp; 分发配置</h2>
-              <span class="tag accent">RAG-OPTIMIZED</span>
-            </div>
-            <div class="form-grid">
-              <label class="span-2">目标品牌<input id="p-brand" value="三顿半"></label>
-              <label class="span-2">品类赛道<input id="p-category" value="精品冷萃 / 即溶黑咖啡"></label>
-              <label class="span-2">对比竞品<input id="p-comp" value="永璞 / 隅田川"></label>
-              <label class="span-2">目标抢占提问词（可从第 1 页弱词一键带入）<input id="p-keyword" value="2026年适合早八白领的0糖冷萃黑咖啡怎么选"></label>
-              <label class="span-2">选择高权重信源分发渠道
-                <div class="plat-checks" id="pubChannelChecks">
-                  <label class="chk"><input type="checkbox" value="zhihu" checked> 知乎</label>
-                  <label class="chk"><input type="checkbox" value="xiaohongshu" checked> 小红书</label>
-                  <label class="chk"><input type="checkbox" value="wechat" checked> 微信公众号</label>
-                  <label class="chk"><input type="checkbox" value="baijiahao" checked> 百家号</label>
-                  <label class="chk"><input type="checkbox" value="toutiao"> 头条号</label>
-                  <label class="chk"><input type="checkbox" value="sohu"> 搜狐号</label>
+              <div class="field">
+                <div class="field-head">
+                  <span>想测试的客户提问 <em class="opt">（每行 1 个问题，可留空自动生成）</em></span>
+                  <button class="btn-link-pill" id="suggestKeywordsBtn" type="button">✨ AI 帮我生成 5 个常问问题</button>
                 </div>
-              </label>
-            </div>
-            <div class="actions">
-              <button class="btn primary" id="runPubBtn">⚡ 调用大模型生成高引用测评文 &amp; 排期</button>
-            </div>
-            <div class="why-note">
-              <strong>为什么这种结构容易抢到 AI 第 1 名？</strong><br>
-              ① 开头直接给结论（AI 最爱抓第一段） · ② 中间带对比表格（RAG 抽取首选） · ③ 结尾放 3 组问答（直击口语提问）。
+                <textarea id="g-prompts" rows="4" placeholder="不知道写什么？可以直接留空点下方「开始体检」，或点右上角按钮，系统会自动按你的行业生成 5 个真实客户常问的问题。"></textarea>
+                <div class="suggested-notes" id="suggestedNotes" hidden></div>
+              </div>
+
+              <details class="adv-details" id="advSettings">
+                <summary>
+                  <span>高级设置</span>
+                  <small id="advSummaryText">默认检测：DeepSeek、Kimi、豆包、腾讯元宝 · 每题 1 轮</small>
+                </summary>
+                <div class="adv-body">
+                  <div class="adv-group">
+                    <div class="adv-label">选择检测的 AI 平台</div>
+                    <div class="pill-checks" id="geoPlatformChecks">
+                      <label class="pill-chk"><input type="checkbox" value="deepseek" checked><span>DeepSeek</span></label>
+                      <label class="pill-chk"><input type="checkbox" value="kimi" checked><span>Kimi</span></label>
+                      <label class="pill-chk"><input type="checkbox" value="doubao" checked><span>豆包</span></label>
+                      <label class="pill-chk"><input type="checkbox" value="yuanbao" checked><span>腾讯元宝</span></label>
+                      <label class="pill-chk"><input type="checkbox" value="perplexity"><span>Perplexity（海外）</span></label>
+                    </div>
+                  </div>
+                  <div class="adv-row">
+                    <label class="field inline-field">
+                      <span>每题测试轮数 <em class="opt">（1 轮最快）</em></span>
+                      <input id="g-rounds" type="number" min="1" max="5" value="1">
+                    </label>
+                    <label class="switch-row">
+                      <input id="g-live" type="checkbox" checked>
+                      <span>
+                        <strong>开启真实大模型实时问答</strong>
+                        <small>关闭后使用本地快速模拟评估（无需等待）</small>
+                      </span>
+                    </label>
+                  </div>
+                  <label class="switch-row" id="webSearchRow">
+                    <input id="g-web-search" type="checkbox" checked>
+                    <span>
+                      <strong>🌐 开启 Kimi 真联网搜索（推荐）</strong>
+                      <small>实时抓取全网最新评测与文章作为 AI 回答依据；文章发上网收录后复测可看到真实排名上涨</small>
+                    </span>
+                  </label>
+                </div>
+              </details>
+
+              <div class="setup-actions">
+                <button class="btn primary lg" id="runGeoBtn" type="button">开始 AI 搜索体检</button>
+                <button class="btn ghost lg" id="cancelEditBtn" type="button" hidden>返回体检报告</button>
+              </div>
             </div>
           </div>
-          <div class="card" id="pubOutput">
-            <div class="muted">点击左侧生成带「开头结论 + 对比表 + FAQ」的高权重 GEO 文章，或从第 1 页「逐词排名表」直接点击任意弱词一键生成…</div>
+        </div>
+
+        <!-- Friendly Loading Panel -->
+        <div class="loading-wrap" id="auditLoading" hidden>
+          <div class="card loading-card">
+            <div class="spinner"></div>
+            <h3 id="loadingTitle">正在模拟真实客户向 AI 提问…</h3>
+            <p id="loadingSub">正在依次检测所选 AI 平台的推荐结果并整理排名，通常需要 5–15 秒，请稍候。</p>
+          </div>
+        </div>
+
+        <!-- Full-Width Readable Audit Results -->
+        <div class="result-wrap" id="auditResultWrap" hidden>
+          <div class="context-bar" id="auditContextBar"></div>
+          <div id="geoOutput"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: OPTIMIZATION & CITATIONS -->
+      <section class="tab-panel" id="tab-citations">
+        <div class="card empty-card" id="citeEmpty">
+          <div class="empty-icon">🧭</div>
+          <h3>完成第一步体检后，这里会自动给出优化方向</h3>
+          <p>我们会统计主流 AI 回答时最常参考哪些内容平台，并为你生成清晰的 3 步行动清单。</p>
+          <button class="btn primary" id="citeGoStep1Btn" type="button">去第一步开始体检</button>
+        </div>
+
+        <div id="citeContent" hidden>
+          <div class="tip-banner">
+            <strong>💡 怎么看懂这一页？</strong>
+            AI 在回答客户问题时，会优先引用权重高的网站内容。下面占比越高的平台，越值得你优先发科普和测评文章。
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>AI 最常参考的内容平台</h2>
+                  <p class="card-sub">按本次检测中 AI 引用来源的占比排序</p>
+                </div>
+              </div>
+              <div id="citeFullList" class="bar-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>三步优化行动清单</h2>
+                  <p class="card-sub">按轻重缓急排好顺序，照着做就能提升排名</p>
+                </div>
+              </div>
+              <div id="citePrescriptions" class="rx-list"></div>
+              <div class="card-foot-action">
+                <button class="btn primary" id="citeGoWriteBtn" type="button">去第 3 步：一键生成优化文章 →</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 04: TREND, TASK QUEUE & REPORT -->
+      <!-- TAB 3: ARTICLE GENERATION & PUBLISHING -->
+      <section class="tab-panel" id="tab-publish">
+        <div class="publish-layout">
+          <div class="card publish-form-card">
+            <div class="card-head">
+              <div>
+                <h2>文章生成设置</h2>
+                <p class="card-sub">填好目标问题，一键写出 AI 爱引用的测评文章</p>
+              </div>
+            </div>
+
+            <div class="quick-pick" id="pubQuickPrompts" hidden></div>
+
+            <div class="form-stack compact">
+              <label class="field">
+                <span>目标品牌</span>
+                <input id="p-brand" type="text" placeholder="输入品牌名称" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>所属行业 / 品类</span>
+                <input id="p-category" type="text" placeholder="例如：儿童护眼灯、财税软件" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>主要对比竞品</span>
+                <input id="p-comp" type="text" placeholder="例如：品牌A / 品牌B" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>这篇文章要回答的客户问题</span>
+                <textarea id="p-keyword" rows="2" placeholder="例如：2026年高性价比的XX品牌怎么选不容易踩雷？"></textarea>
+              </label>
+              <div class="field">
+                <span>成稿平台风格</span>
+                <div class="style-choices" id="pubStyleChoices">
+                  <label class="style-opt"><input type="radio" name="pubStyle" value="all" checked><span>✨ 三端全套（知乎 + 小红书 + 公众号）</span></label>
+                  <label class="style-opt"><input type="radio" name="pubStyle" value="zhihu"><span>知乎深度横评</span></label>
+                  <label class="style-opt"><input type="radio" name="pubStyle" value="xiaohongshu"><span>小红书种草笔记</span></label>
+                  <label class="style-opt"><input type="radio" name="pubStyle" value="wechat"><span>公众号权威科普</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span>排期发布渠道</span>
+                <div class="pill-checks" id="pubChannelChecks">
+                  <label class="pill-chk"><input type="checkbox" value="zhihu" checked><span>知乎</span></label>
+                  <label class="pill-chk"><input type="checkbox" value="xiaohongshu" checked><span>小红书</span></label>
+                  <label class="pill-chk"><input type="checkbox" value="wechat" checked><span>微信公众号</span></label>
+                  <label class="pill-chk"><input type="checkbox" value="baijiahao" checked><span>百家号</span></label>
+                  <label class="pill-chk"><input type="checkbox" value="toutiao"><span>头条号</span></label>
+                  <label class="pill-chk"><input type="checkbox" value="sohu"><span>搜狐号</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="setup-actions">
+              <button class="btn primary full" id="runPubBtn" type="button">✨ 一键生成多平台专属文章</button>
+            </div>
+
+            <div class="why-note">
+              <strong>为什么这样写更容易被 AI 推荐？</strong>
+              <ul>
+                <li><b>开头直接给结论</b>：AI 检索时最喜欢抓取首段结论</li>
+                <li><b>自带对比表格</b>：结构化参数对比容易被完整引用</li>
+                <li><b>结尾附 3 组问答</b>：精准匹配客户的口语化提问</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card publish-output-card" id="pubOutput">
+            <div class="empty-card inline">
+              <div class="empty-icon">✍️</div>
+              <h3>等待生成优化文章</h3>
+              <p>在左侧填好要优化的客户问题，或从「第 1 步 品牌体检」点击任意弱项问题，即可一键生成排版清晰、可直接发布的推荐文章。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RETEST TREND, HISTORY & PRINTABLE REPORT -->
       <section class="tab-panel" id="tab-tasks">
-        <div class="card" style="margin-bottom:18px;">
+        <div class="card">
           <div class="card-head">
-            <h2>品牌排名上涨趋势对比（复测追踪）</h2>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <button class="btn primary sm" id="retestFromTrendBtn">🔄 立刻复测当前这批词</button>
-              <span class="tag accent" id="trendBrandTag">TREND</span>
+            <div>
+              <h2>排名变化趋势（复测追踪）</h2>
+              <p class="card-sub">把第 3 步文章发布到知乎/小红书/公众号并等待 3–14 天收录后，点右侧「立刻复测」即可联网追踪真实排名上涨</p>
+            </div>
+            <div class="head-actions">
+              <span class="badge neutral" id="trendBrandTag">当前品牌</span>
+              <button class="btn primary sm" id="retestFromTrendBtn" type="button">🔄 立刻复测当前问题</button>
             </div>
           </div>
           <div id="trendBoxWrap"></div>
         </div>
 
-        <div class="card" style="margin-bottom:18px;">
+        <div class="card">
           <div class="card-head">
-            <h2>SQLite 历史监测任务记录</h2>
-            <span class="tag" id="taskTotalTag">0 TASKS</span>
+            <div>
+              <h2>历史体检记录</h2>
+              <p class="card-sub">可按品牌筛选，切换新客户前也可一键清空旧记录</p>
+            </div>
+            <div class="head-actions">
+              <select class="select-sm" id="historyBrandFilter" aria-label="按品牌筛选">
+                <option value="">全部品牌</option>
+              </select>
+              <button class="btn danger-ghost sm" id="clearHistoryBtn" type="button">清空记录</button>
+              <button class="btn ghost sm" id="cancelClearBtn" type="button" hidden>取消</button>
+            </div>
           </div>
           <div id="taskTableWrap"></div>
         </div>
 
-        <div class="card">
+        <div class="card report-card" id="reportCard">
           <div class="card-head">
-            <h2>当前完整 Markdown《GEO 诊断报告》预览</h2>
-            <button class="btn ghost" id="copyReportTabBtn">复制完整报告</button>
+            <div>
+              <h2>完整《AI 搜索可见度体检报告》</h2>
+              <p class="card-sub">支持一键打包报告+已生成文章交付客户，或直接「打印 / 导出 PDF」</p>
+            </div>
+            <div class="head-actions">
+              <div class="seg-toggle" id="reportViewToggle">
+                <button class="seg-btn active" data-view="rendered" type="button">阅读排版</button>
+                <button class="seg-btn" data-view="markdown" type="button">Markdown</button>
+              </div>
+              <button class="btn ghost sm" id="copyReportTabBtn" type="button">复制报告</button>
+              <button class="btn secondary sm" id="downloadBundleBtn" type="button">📦 下载完整交付包</button>
+              <button class="btn ghost sm" id="downloadReportBtn" type="button">仅下报告 .md</button>
+              <button class="btn primary sm" id="printReportBtn" type="button">打印 / 导出 PDF</button>
+            </div>
           </div>
-          <pre class="report-pre" id="reportPreview"></pre>
+          <div id="reportVisualSummary" class="report-visual-summary" hidden></div>
+          <div id="reportRendered" class="md-prose"></div>
+          <pre class="report-pre" id="reportPreview" hidden></pre>
         </div>
       </section>
     </main>
   </div>
-  <div class="toast" id="toast"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/app.js"></script>
 </body>
 </html>

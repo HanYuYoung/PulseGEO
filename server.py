@@ -9,7 +9,9 @@ import argparse
 import json
 import mimetypes
 import sqlite3
+import threading
 import time
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +24,7 @@ from engine.geo import (
     PUBLISH_CHANNELS,
     generate_geo_article,
     run_geo_audit,
+    simulate_publish_lift,
     suggest_geo_keywords,
 )
 from engine.llm_bridge import get_llm_status
@@ -135,10 +138,16 @@ def save_publish_task(result: Dict[str, Any], db_path: Path = DB_PATH) -> int:
         return int(cur.lastrowid)
 
 
-def list_geo_tasks(limit: int = 20, db_path: Path = DB_PATH) -> list[Dict[str, Any]]:
+def list_geo_tasks(limit: int = 20, brand: str | None = None, db_path: Path = DB_PATH) -> list[Dict[str, Any]]:
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
-        rows = conn.execute("SELECT * FROM geo_tasks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        if brand:
+            rows = conn.execute(
+                "SELECT * FROM geo_tasks WHERE brand = ? ORDER BY id DESC LIMIT ?",
+                (brand.strip(), limit),
+            ).fetchall()
+        else:
+            rows = conn.execute("SELECT * FROM geo_tasks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
     out = []
     for r in rows:
         item = dict(r)
@@ -148,16 +157,41 @@ def list_geo_tasks(limit: int = 20, db_path: Path = DB_PATH) -> list[Dict[str, A
     return out
 
 
-def list_publish_tasks(limit: int = 20, db_path: Path = DB_PATH) -> list[Dict[str, Any]]:
+def list_publish_tasks(limit: int = 20, brand: str | None = None, db_path: Path = DB_PATH) -> list[Dict[str, Any]]:
     with sqlite3.connect(db_path) as conn:
         conn.row_factory = sqlite3.Row
-        rows = conn.execute("SELECT * FROM publish_tasks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        if brand:
+            rows = conn.execute(
+                "SELECT * FROM publish_tasks WHERE brand = ? ORDER BY id DESC LIMIT ?",
+                (brand.strip(), limit),
+            ).fetchall()
+        else:
+            rows = conn.execute("SELECT * FROM publish_tasks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
     out = []
     for r in rows:
         item = dict(r)
         item["channels"] = json.loads(item.pop("channels_json") or "[]")
         out.append(item)
     return out
+
+
+def delete_geo_task(task_id: int, db_path: Path = DB_PATH) -> int:
+    with sqlite3.connect(db_path) as conn:
+        cur = conn.execute("DELETE FROM geo_tasks WHERE id = ?", (task_id,))
+        conn.commit()
+        return int(cur.rowcount)
+
+
+def clear_all_tasks(brand: str | None = None, db_path: Path = DB_PATH) -> Dict[str, int]:
+    with sqlite3.connect(db_path) as conn:
+        if brand:
+            c1 = conn.execute("DELETE FROM geo_tasks WHERE brand = ?", (brand.strip(),))
+            c2 = conn.execute("DELETE FROM publish_tasks WHERE brand = ?", (brand.strip(),))
+        else:
+            c1 = conn.execute("DELETE FROM geo_tasks")
+            c2 = conn.execute("DELETE FROM publish_tasks")
+        conn.commit()
+        return {"deleted_geo": int(c1.rowcount), "deleted_publish": int(c2.rowcount)}
 
 
 def dispatch_api(method: str, path: str, query: Dict[str, list[str]], body: Dict[str, Any], db_path: Path = DB_PATH) -> tuple[int, Dict[str, Any]]:
@@ -183,8 +217,9 @@ def dispatch_api(method: str, path: str, query: Dict[str, list[str]], body: Dict
         }
 
     if method == "GET" and path == "/api/geo/tasks":
-        items = list_geo_tasks(limit=25, db_path=db_path)
-        pubs = list_publish_tasks(limit=25, db_path=db_path)
+        brand_filter = (query.get("brand") or [""])[0].strip() or None
+        items = list_geo_tasks(limit=50, brand=brand_filter, db_path=db_path)
+        pubs = list_publish_tasks(limit=50, brand=brand_filter, db_path=db_path)
         avg_sov = round(sum(t["sov_pct"] for t in items) / len(items), 1) if items else 0.0
         return 200, {
             "items": items,
@@ -196,6 +231,20 @@ def dispatch_api(method: str, path: str, query: Dict[str, list[str]], body: Dict
                 "avg_sov": avg_sov,
             },
         }
+
+    if method == "DELETE" and path == "/api/geo/tasks":
+        brand_filter = (query.get("brand") or [""])[0].strip() or None
+        deleted = clear_all_tasks(brand=brand_filter, db_path=db_path)
+        return 200, {"status": "ok", **deleted}
+
+    if method == "DELETE" and path.startswith("/api/geo/tasks/"):
+        raw_id = path.rsplit("/", 1)[-1]
+        if not raw_id.isdigit():
+            return 400, {"error": "Invalid task id"}
+        removed = delete_geo_task(int(raw_id), db_path=db_path)
+        if removed == 0:
+            return 404, {"error": "Task not found"}
+        return 200, {"status": "ok", "deleted": removed, "id": int(raw_id)}
 
     if method == "POST" and path == "/api/geo/keywords":
         return 200, suggest_geo_keywords(body)
@@ -209,6 +258,9 @@ def dispatch_api(method: str, path: str, query: Dict[str, list[str]], body: Dict
         result = generate_geo_article(body)
         result["publish_task_id"] = save_publish_task(result, db_path=db_path)
         return 200, result
+
+    if method == "POST" and path == "/api/geo/preview_lift":
+        return 200, simulate_publish_lift(body)
 
     return 404, {"error": f"Unknown endpoint: {method} {path}"}
 
@@ -242,6 +294,7 @@ def make_handler(db_path: Path = DB_PATH):
                 else (mime or "application/octet-stream"),
             )
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(data)
 
@@ -265,18 +318,30 @@ def make_handler(db_path: Path = DB_PATH):
             status, data = dispatch_api("POST", parsed.path, parse_qs(parsed.query), body, db_path=db_path)
             self._send_json(status, data)
 
+        def do_DELETE(self) -> None:
+            parsed = urlparse(self.path)
+            if not parsed.path.startswith("/api/"):
+                self.send_error(HTTPStatus.METHOD_NOT_ALLOWED)
+                return
+            status, data = dispatch_api("DELETE", parsed.path, parse_qs(parsed.query), {}, db_path=db_path)
+            self._send_json(status, data)
+
     return GeoHandler
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="PulseGEO · 生成式 AI 搜索引擎优化监测平台")
+    ap = argparse.ArgumentParser(description="PulseGEO · AI 搜索品牌体检与优化平台")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8791)
+    ap.add_argument("--open", action="store_true", help="启动后自动在默认浏览器打开工作台")
     args = ap.parse_args()
 
     init_db(DB_PATH)
-    print(f"[PulseGEO] Starting standalone GEO platform at http://{args.host}:{args.port}")
+    url = f"http://{args.host}:{args.port}"
+    print(f"[PulseGEO] Starting standalone GEO platform at {url}")
     server = ThreadingHTTPServer((args.host, args.port), make_handler(DB_PATH))
+    if args.open:
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
