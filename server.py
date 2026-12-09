@@ -294,7 +294,7 @@ def make_handler(db_path: Path = DB_PATH):
                 else (mime or "application/octet-stream"),
             )
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
             self.end_headers()
             self.wfile.write(data)
 
@@ -329,6 +329,11 @@ def make_handler(db_path: Path = DB_PATH):
     return GeoHandler
 
 
+class ExclusiveThreadingHTTPServer(ThreadingHTTPServer):
+    # Prevent silent port shadowing on Windows when an older instance already owns the port
+    allow_reuse_address = False
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="PulseGEO · AI 搜索品牌体检与优化平台")
     ap.add_argument("--host", default="127.0.0.1")
@@ -338,8 +343,13 @@ def main() -> None:
 
     init_db(DB_PATH)
     url = f"http://{args.host}:{args.port}"
+    try:
+        server = ExclusiveThreadingHTTPServer((args.host, args.port), make_handler(DB_PATH))
+    except OSError as exc:
+        print(f"[PulseGEO] ERROR: Port {args.port} is already in use ({exc}).")
+        print(f"[PulseGEO] Please close the older PulseGEO window first, or run: start.bat {args.port + 1}")
+        raise SystemExit(1)
     print(f"[PulseGEO] Starting standalone GEO platform at {url}")
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(DB_PATH))
     if args.open:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
