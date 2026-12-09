@@ -598,18 +598,18 @@ function renderRadarSvg(dimensions, compact = false) {
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;">
       <defs>
         <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#0b7d63" stop-opacity="0.28"/>
-          <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.2"/>
+          <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.2"/>
         </linearGradient>
       </defs>
       ${rings.join("")}
       ${axes.join("")}
-      <polygon points="${poly}" fill="url(#radarGrad)" stroke="#0b7d63" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="${poly}" fill="url(#radarGrad)" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
       ${dataPts
         .map(
           (p) => `
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="#0b7d63" stroke="#ffffff" stroke-width="2.2"/>
-        <text x="${p.d.lx}" y="${p.d.ly}" text-anchor="${p.d.anchor}" font-size="12" font-weight="700" fill="#374754">${esc(p.dim.label)} <tspan fill="#0b7d63" font-weight="800">${p.dim.score}</tspan></text>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.8" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.2"/>
+        <text x="${p.d.lx}" y="${p.d.ly}" text-anchor="${p.d.anchor}" font-size="12" font-weight="700" fill="#334155">${esc(p.dim.label)} <tspan fill="#1d4ed8" font-weight="800">${p.dim.score}</tspan></text>
       `
         )
         .join("")}
@@ -720,8 +720,8 @@ function renderAudit(data) {
   const vLevel = s.verdict_level || (s.mention_rate === 0 ? "critical" : s.mention_rate < 55 ? "warning" : "healthy");
   const ctaTarget = weakRows[0] || pRows[0];
 
-  // Colored 4-dim bars matching the signature palette
-  const dimColors = ["#0b7d63", "#1d4ed8", "#f05123", "#0891b2"];
+  // Colored 4-dim bars matching the blue-first signature palette
+  const dimColors = ["#1d4ed8", "#0284c7", "#0b7d63", "#f05123"];
   const dimStripHtml = (hs.dimensions || [])
     .map(
       (d, idx) => `
@@ -885,7 +885,7 @@ function renderAudit(data) {
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi-card c-emerald">
+      <div class="kpi-card c-cobalt">
         <div class="kpi-top">
           <span class="kpi-label">AI 提及率</span>
           <span class="badge">${mentionStatus}</span>
@@ -894,7 +894,7 @@ function renderAudit(data) {
         <div class="kpi-desc">共测试 ${data.total_runs} 次客户提问，AI 主动提到你的比例</div>
       </div>
 
-      <div class="kpi-card c-cobalt">
+      <div class="kpi-card c-cyan">
         <div class="kpi-top">
           <span class="kpi-label">品牌推荐占比</span>
           <span class="badge">${sovRank ? `第 ${sovRank} 名` : "对比竞品"}</span>
@@ -1623,8 +1623,8 @@ function renderTrendAndTable() {
           <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:190px;">
             <defs>
               <linearGradient id="trendAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0b7d63" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="#0b7d63" stop-opacity="0.01"/>
+                <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.01"/>
               </linearGradient>
             </defs>
             <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#cbd5e1" stroke-width="1.2"/>
@@ -1633,12 +1633,12 @@ function renderTrendAndTable() {
             <text x="${padL - 8}" y="${padT + innerH / 2 + 4}" text-anchor="end" font-size="11" fill="#64748b">50%</text>
             <text x="${padL - 8}" y="${padT + innerH + 4}" text-anchor="end" font-size="11" fill="#64748b">0%</text>
             ${areaPoly ? `<polygon points="${areaPoly}" fill="url(#trendAreaGrad)"/>` : ""}
-            ${pts.length > 1 ? `<polyline fill="none" stroke="#0b7d63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ""}
+            ${pts.length > 1 ? `<polyline fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>` : ""}
             ${pts
               .map(
                 (p) => `
-              <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0b7d63" stroke="#ffffff" stroke-width="2.2"/>
-              <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#0b7d63">${p.r.mention_rate}%</text>
+              <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.2"/>
+              <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">${p.r.mention_rate}%</text>
               <text x="${p.x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#475569">${p.lbl}</text>
             `
               )
